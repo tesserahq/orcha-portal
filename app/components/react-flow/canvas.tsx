@@ -1,7 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import {
+  EVENT_TRIGGER_KIND,
+  getEventTypes,
+  MAX_EVENT_TYPES,
+  normalizeEventParameters,
+  upgradeEventProperties,
+} from './nodes/event-types'
 import { NodeCategoriesDrawer, NodePropertyDrawer } from '@/components/react-flow/drawer'
 import { NodeAdd, NodeBasic, NodeIf, NodeInitial } from '@/components/react-flow/nodes'
-import { WorkflowCreatedBy } from '@/components/workflows/workflow-created-by'
 import {
   WorkflowExecutionHistoryPanel,
   type WorkflowExecutionHistoryPanelProps,
@@ -255,11 +261,13 @@ const ReactFlowCanvasInner = (
             description: node.description,
             kind: node.kind,
             isExecution: isExecution,
-            parameters: node.parameters,
-            properties:
+            parameters: normalizeEventParameters(node.kind, node.parameters ?? {}),
+            properties: upgradeEventProperties(
+              node.kind,
               Array.isArray(node.properties) && node.properties.length > 0
                 ? node.properties
-                : nodePropertiesByKind.get(node.kind),
+                : nodePropertiesByKind.get(node.kind)
+            ),
             firstNode: node.ui_settings.firstNode,
             lastNode: isExecution && node.ui_settings.id === lastNodeItem.ui_settings.id,
             icon: node?.ui_settings?.icon,
@@ -728,6 +736,16 @@ const ReactFlowCanvasInner = (
     isExecution: boolean
     shouldRedirect?: boolean
   }) => {
+    const hasInvalidEventTrigger = nodes.some((node) => {
+      if (node.data.kind !== EVENT_TRIGGER_KIND) return false
+      const types = getEventTypes((node.data.parameters as Record<string, unknown>) ?? {})
+      return types.length === 0 || types.length > MAX_EVENT_TYPES
+    })
+    if (hasInvalidEventTrigger) {
+      toast.error(`Select between 1 and ${MAX_EVENT_TYPES} event types in the event trigger`)
+      return false
+    }
+
     setIsDirty(false)
 
     // check if last nodes have node type addIf, its mean we have node if but don't have node after true/false
@@ -757,7 +775,10 @@ const ReactFlowCanvasInner = (
             name: node.data.name,
             description: node.data.description,
             kind: node.data.kind,
-            parameters: node.data.parameters,
+            parameters: normalizeEventParameters(
+              node.data.kind,
+              (node.data.parameters as Record<string, unknown>) ?? {}
+            ),
             ui_settings: {
               icon: node.data.icon, //(node?.data as any)?.ui_settings?.icon as string,
               displayName: node.data.displayName, //(node?.data as any)?.ui_settings?.displayName as string,
@@ -1004,18 +1025,6 @@ const ReactFlowCanvasInner = (
               className="w-full border-none border-transparent bg-transparent text-lg! font-semibold
                 outline-hidden focus-visible:outline-0 focus-visible:ring-0 truncate"
             />
-          )}
-
-          {(workflow?.created_by || workflow?.created_at) && (
-            <div
-              className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-              <WorkflowCreatedBy
-                creator={workflow?.created_by}
-                className="max-w-full"
-                textClassName="text-xs text-muted-foreground"
-                showEmail={false}
-              />
-            </div>
           )}
         </div>
 

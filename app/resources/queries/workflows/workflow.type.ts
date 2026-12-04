@@ -16,6 +16,7 @@ export type WorkflowType = {
   created_at?: string
   updated_at?: string
   created_by?: IWorkflowCreator
+  trigger_event_types?: string[]
   nodes?: NodeInputType[]
 }
 
@@ -74,8 +75,8 @@ interface IPropertyOption {
 export type NodeProperty = {
   display_name: string
   name: string
-  type: 'string' | 'options' | 'json'
-  default: string
+  type: 'string' | 'options' | 'json' | 'multiOptions'
+  default: string | string[]
   description: string
   options?: IPropertyOption[]
 }
