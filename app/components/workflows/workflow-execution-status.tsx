@@ -3,7 +3,7 @@ import { TooltipPortal } from '@radix-ui/react-tooltip'
 import { cn } from '@shadcn/lib/utils'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@shadcn/ui/tooltip'
 import { CircleCheck, CircleDashed, CircleHelp, CircleX, LoaderCircle } from 'lucide-react'
-import { DateTime } from 'tessera-ui/components'
+import { format, formatDistanceToNow } from 'date-fns'
 
 type WorkflowExecutionStatusProps = {
   workflow: Pick<
@@ -55,7 +55,7 @@ export const WorkflowExecutionStatus = ({ workflow }: WorkflowExecutionStatusPro
 
   if (!hasExecution) {
     return (
-      <div className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+      <div className="flex items-center gap-1.5 text-xs text-muted-foreground sm:justify-end">
         <CircleDashed className="size-3.5 shrink-0" aria-hidden="true" />
         <span>Never run</span>
       </div>
@@ -66,8 +66,8 @@ export const WorkflowExecutionStatus = ({ workflow }: WorkflowExecutionStatusPro
   const details = message || 'No execution details available.'
 
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-      <TooltipProvider delayDuration={100}>
+    <TooltipProvider delayDuration={100}>
+      <div className="flex flex-col items-start gap-1 text-xs text-muted-foreground sm:items-end">
         <Tooltip>
           <TooltipTrigger asChild>
             <button
@@ -79,7 +79,7 @@ export const WorkflowExecutionStatus = ({ workflow }: WorkflowExecutionStatusPro
               )}
               aria-label={`Last run: ${label}. ${details}`}>
               <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-              <span>Last run: {label}</span>
+              <span>{label}</span>
             </button>
           </TooltipTrigger>
           <TooltipPortal>
@@ -88,12 +88,27 @@ export const WorkflowExecutionStatus = ({ workflow }: WorkflowExecutionStatusPro
             </TooltipContent>
           </TooltipPortal>
         </Tooltip>
-      </TooltipProvider>
-      {hasExecutionTime ? (
-        <DateTime date={executionDate} tooltipSide="top" />
-      ) : (
-        <span>Time unavailable</span>
-      )}
-    </div>
+        {hasExecutionTime ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                className="rounded-sm focus-visible:outline-none focus-visible:ring-2
+                  focus-visible:ring-ring"
+                aria-label={`Last execution time: ${format(executionDate, 'PPpp OOOO')}`}>
+                <time dateTime={executionDate.toISOString()} suppressHydrationWarning>
+                  {formatDistanceToNow(executionDate, { addSuffix: true })}
+                </time>
+              </button>
+            </TooltipTrigger>
+            <TooltipPortal>
+              <TooltipContent side="top">{format(executionDate, 'PPpp OOOO')}</TooltipContent>
+            </TooltipPortal>
+          </Tooltip>
+        ) : (
+          <span>Time unavailable</span>
+        )}
+      </div>
+    </TooltipProvider>
   )
 }
