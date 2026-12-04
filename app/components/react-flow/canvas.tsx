@@ -8,8 +8,6 @@ import {
 } from './nodes/event-types'
 import { NodeCategoriesDrawer, NodePropertyDrawer } from '@/components/react-flow/drawer'
 import { NodeAdd, NodeBasic, NodeIf, NodeInitial } from '@/components/react-flow/nodes'
-import { WorkflowTriggerSummary } from '@/components/workflows/workflow-trigger-summary'
-import { WorkflowCreatedBy } from '@/components/workflows/workflow-created-by'
 import {
   WorkflowExecutionHistoryPanel,
   type WorkflowExecutionHistoryPanelProps,
@@ -1027,26 +1025,6 @@ const ReactFlowCanvasInner = (
               className="w-full border-none border-transparent bg-transparent text-lg! font-semibold
                 outline-hidden focus-visible:outline-0 focus-visible:ring-0 truncate"
             />
-          )}
-
-          <WorkflowTriggerSummary
-            types={nodes
-              .filter((node) => node.data.kind === EVENT_TRIGGER_KIND)
-              .flatMap((node) =>
-                getEventTypes((node.data.parameters as Record<string, unknown>) ?? {})
-              )}
-          />
-
-          {(workflow?.created_by || workflow?.created_at) && (
-            <div
-              className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-              <WorkflowCreatedBy
-                creator={workflow?.created_by}
-                className="max-w-full"
-                textClassName="text-xs text-muted-foreground"
-                showEmail={false}
-              />
-            </div>
           )}
         </div>
 
