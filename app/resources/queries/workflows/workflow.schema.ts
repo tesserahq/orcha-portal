@@ -10,8 +10,8 @@ import { z } from 'zod/v4'
 const nodePropertySchema = z.object({
   display_name: z.string(),
   name: z.string(),
-  type: z.enum(['string', 'options', 'json']),
-  default: z.string(),
+  type: z.enum(['string', 'options', 'json', 'multiOptions']),
+  default: z.union([z.string(), z.array(z.string())]),
   description: z.string(),
   options: z
     .array(

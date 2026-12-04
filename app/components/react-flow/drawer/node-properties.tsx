@@ -1,4 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import {
+  EVENT_TRIGGER_KIND,
+  getEventTypes,
+  MAX_EVENT_TYPES,
+  normalizeEventParameters,
+  upgradeEventProperties,
+} from '../nodes/event-types'
 import NodeProperty from '@/components/react-flow/nodes/property'
 import { Button } from '@shadcn/ui/button'
 import { Input } from '@shadcn/ui/input'
@@ -130,14 +137,16 @@ const NodePropertyDrawer: React.ForwardRefRenderFunction<FuncProps, IProps> = (
       const properties = args.node.data.properties as INodeProperty[]
       const parameters = args.node.data.parameters
 
-      // Get list of event types when node data has name event_received
-      if (args.node.data?.name === 'event_received') {
+      // Fetch known event types for the event trigger picker.
+      if (args.node.data?.kind === EVENT_TRIGGER_KIND) {
         fetchEventTypes()
       }
 
       // Initialize parameters: use existing if available, otherwise create from properties
       if (parameters) {
-        setParameters(parameters)
+        setParameters(
+          normalizeEventParameters(args.node.data.kind, parameters as Record<string, unknown>)
+        )
       } else if (properties && properties.length > 0) {
         const initialParameters = properties.reduce((acc: any, property: INodeProperty) => {
           return {
@@ -145,7 +154,7 @@ const NodePropertyDrawer: React.ForwardRefRenderFunction<FuncProps, IProps> = (
             [property.name]: property.default,
           }
         }, {})
-        setParameters(initialParameters)
+        setParameters(normalizeEventParameters(args.node.data.kind, initialParameters))
       }
     },
 
@@ -156,10 +165,12 @@ const NodePropertyDrawer: React.ForwardRefRenderFunction<FuncProps, IProps> = (
   }))
 
   const onChangeParameters = (field: string, value: any) => {
-    setParameters({
-      ...parameters,
-      [field]: value,
-    })
+    setParameters(
+      normalizeEventParameters(nodeData?.node.data.kind, {
+        ...parameters,
+        [field]: value,
+      })
+    )
   }
 
   const handleDeleteConfirm = () => {
@@ -181,12 +192,14 @@ const NodePropertyDrawer: React.ForwardRefRenderFunction<FuncProps, IProps> = (
   }
 
   const nodeProperties = (nodeData?.node.data?.properties as INodeProperty[]) || []
-  const properties =
+  const properties = upgradeEventProperties(
+    nodeData?.node.data.kind,
     nodeProperties.length > 0
       ? nodeProperties
       : getFallbackPropertiesFromParameters(
           (nodeData?.node.data?.parameters as Record<string, any>) || {}
         )
+  )
 
   return (
     <div
@@ -260,7 +273,12 @@ const NodePropertyDrawer: React.ForwardRefRenderFunction<FuncProps, IProps> = (
             Cancel
           </Button>
           <Button
-            disabled={displayName.trim() === ''}
+            disabled={
+              displayName.trim() === '' ||
+              (nodeData?.node.data.kind === EVENT_TRIGGER_KIND &&
+                (getEventTypes(parameters).length === 0 ||
+                  getEventTypes(parameters).length > MAX_EVENT_TYPES))
+            }
             onClick={() => {
               handleDrawerOpenChange(false)
               callback(nodeData?.node.id as string, parameters, displayName)
