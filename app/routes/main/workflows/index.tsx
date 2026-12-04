@@ -1,3 +1,4 @@
+import { WorkflowExecutionStatus } from '@/components/workflows/workflow-execution-status'
 import { WorkflowTriggerSummary } from '@/components/workflows/workflow-trigger-summary'
 import EmptyContent from '@/components/empty-content/empty-content'
 import { Pagination } from '@/components/data-table/data-pagination'
@@ -164,6 +165,7 @@ export default function WorkflowsIndex() {
                     </div>
                     {workflow.is_active && <Badge>Active</Badge>}
                   </div>
+                  <WorkflowExecutionStatus workflow={workflow} />
                 </div>
                 <Popover>
                   <PopoverTrigger asChild>
