@@ -1,12 +1,9 @@
-import { WorkflowExecutionStatus } from '@/components/workflows/workflow-execution-status'
-import { WorkflowTriggerSummary } from '@/components/workflows/workflow-trigger-summary'
+import { WorkflowListCard } from '@/components/workflows/workflow-list-card'
 import EmptyContent from '@/components/empty-content/empty-content'
 import { Pagination } from '@/components/data-table/data-pagination'
 import { AppPreloader } from '@/components/loader/pre-loader'
 import ToggleActiveDialog from '@/components/workflows/toggle-active-dialog'
-import { WorkflowCreatedBy } from '@/components/workflows/workflow-created-by'
 import { NodeENVType } from '@/libraries/fetch'
-import { Card, CardContent } from '@/modules/shadcn/ui/card'
 import {
   useDeleteWorkflow,
   useUpdateWorkflow,
@@ -14,18 +11,16 @@ import {
 } from '@/resources/hooks/workflows/use-workflows'
 import { WorkflowType } from '@/resources/queries/workflows/workflow.type'
 import { ensureCanonicalPagination } from '@/utils/pagination.server'
-import { Badge } from '@shadcn/ui/badge'
 import { Button } from '@shadcn/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@shadcn/ui/popover'
 import { EllipsisVertical, EyeIcon, Power, PowerOff, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { Link, LoaderFunctionArgs, useLoaderData, useNavigate } from 'react-router'
-import { DateTime, NewButton } from 'tessera-ui/components'
+import { LoaderFunctionArgs, useLoaderData, useNavigate } from 'react-router'
+import { NewButton } from 'tessera-ui/components'
 import DeleteConfirmation, {
   type DeleteConfirmationHandle,
 } from 'tessera-ui/components/delete-confirmation'
 import { useApp } from 'tessera-ui'
-import Separator from '@/modules/shadcn/ui/separator'
 
 export function loader({ request }: LoaderFunctionArgs) {
   const canonical = ensureCanonicalPagination(request, {
@@ -129,78 +124,44 @@ export default function WorkflowsIndex() {
         data?.items?.length > 0 &&
         data.items.map((workflow) => {
           return (
-            <Card
-              key={workflow.id}
-              className="overflow-hidden rounded-lg bg-card text-card-foreground shadow-sm
-                transition-shadow duration-200 mb-2.5 shadow-card">
-              <CardContent className="flex min-w-0 items-center gap-2 p-4">
-                <div className="min-w-0 flex-1">
-                  <Link
-                    to={`/workflows/${workflow.id}`}
-                    title={workflow.name}
-                    className="mb-1 block w-full truncate text-base font-medium text-foreground
-                      hover:text-primary hover:underline">
-                    {workflow.name.length > 100
-                      ? `${workflow.name.slice(0, 100)}...`
-                      : workflow.name}
-                  </Link>
-                  <WorkflowTriggerSummary types={workflow.trigger_event_types} />
-
-                  <div
-                    className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs
-                      text-muted-foreground">
-                    <WorkflowCreatedBy
-                      creator={workflow.created_by}
-                      className="max-w-full"
-                      textClassName="text-xs text-muted-foreground"
-                    />
-                    <Separator className="h-3 w-0.5" />
-                    <div className="flex items-center gap-1">
-                      <span>Created at</span>
-                      <DateTime
-                        date={workflow.created_at!}
-                        tooltipSide="right"
-                        tooltipAlign="center"
-                      />
-                    </div>
-                    {workflow.is_active && <Badge>Active</Badge>}
-                  </div>
-                  <WorkflowExecutionStatus workflow={workflow} />
-                </div>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button size="icon" variant="ghost" className="px-0">
-                      <EllipsisVertical size={18} />
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent align="start" side="right" className="w-40 p-1">
-                    <Button
-                      variant="ghost"
-                      className="flex w-full justify-start gap-2"
-                      onClick={() => navigate(`/workflows/${workflow.id}`)}>
-                      <EyeIcon size={18} />
-                      <span>View</span>
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      className="flex w-full justify-start gap-2"
-                      disabled={isTogglingActive}
-                      onClick={() => handleToggleActiveClick(workflow)}>
-                      {workflow.is_active ? <PowerOff size={18} /> : <Power size={18} />}
-                      <span>{workflow.is_active ? 'Disable' : 'Enable'}</span>
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      className="flex w-full justify-start gap-2 hover:bg-destructive
-                        hover:text-destructive-foreground"
-                      onClick={() => handleDeleteClick(workflow)}>
-                      <Trash2 size={18} />
-                      <span>Delete</span>
-                    </Button>
-                  </PopoverContent>
-                </Popover>
-              </CardContent>
-            </Card>
+            <WorkflowListCard key={workflow.id} workflow={workflow}>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="px-0"
+                    aria-label={`Actions for ${workflow.name}`}>
+                    <EllipsisVertical size={18} />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="start" side="right" className="w-40 p-1">
+                  <Button
+                    variant="ghost"
+                    className="flex w-full justify-start gap-2"
+                    onClick={() => navigate(`/workflows/${workflow.id}`)}>
+                    <EyeIcon size={18} />
+                    <span>View</span>
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="flex w-full justify-start gap-2"
+                    disabled={isTogglingActive}
+                    onClick={() => handleToggleActiveClick(workflow)}>
+                    {workflow.is_active ? <PowerOff size={18} /> : <Power size={18} />}
+                    <span>{workflow.is_active ? 'Disable' : 'Enable'}</span>
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="flex w-full justify-start gap-2 hover:bg-destructive
+                      hover:text-destructive-foreground"
+                    onClick={() => handleDeleteClick(workflow)}>
+                    <Trash2 size={18} />
+                    <span>Delete</span>
+                  </Button>
+                </PopoverContent>
+              </Popover>
+            </WorkflowListCard>
           )
         })}
 
