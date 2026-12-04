@@ -12,7 +12,7 @@ interface IProps {
   property: INodeProperty
 
   parameter: any
-  onChange: (field: string, value: string) => void
+  onChange: (field: string, value: any) => void
   eventTypes?: string[]
   isLoading?: boolean
 }
@@ -45,9 +45,8 @@ export default function NodeProperty({
         )}
       </Label>
       <div className="mb-3 mt-2">
-        {property.type === 'string' && property.name === 'event_type' && (
+        {property.name === 'event_types' && (
           <EventTypeItems
-            property={property}
             parameter={parameter}
             onChange={onChange}
             eventTypes={eventTypes}

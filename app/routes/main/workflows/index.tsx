@@ -1,3 +1,4 @@
+import { WorkflowTriggerSummary } from '@/components/workflows/workflow-trigger-summary'
 import EmptyContent from '@/components/empty-content/empty-content'
 import { Pagination } from '@/components/data-table/data-pagination'
 import { AppPreloader } from '@/components/loader/pre-loader'
@@ -142,6 +143,7 @@ export default function WorkflowsIndex() {
                       ? `${workflow.name.slice(0, 100)}...`
                       : workflow.name}
                   </Link>
+                  <WorkflowTriggerSummary types={workflow.trigger_event_types} />
 
                   <div
                     className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs
