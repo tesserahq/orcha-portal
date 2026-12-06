@@ -8,6 +8,7 @@ import {
 } from './nodes/event-types'
 import { NodeCategoriesDrawer, NodePropertyDrawer } from '@/components/react-flow/drawer'
 import { NodeAdd, NodeBasic, NodeIf, NodeInitial } from '@/components/react-flow/nodes'
+import { WorkflowDescription } from '@/components/workflows/workflow-description'
 import {
   WorkflowExecutionHistoryPanel,
   type WorkflowExecutionHistoryPanelProps,
@@ -1087,6 +1088,16 @@ const ReactFlowCanvasInner = (
           </div>
         </Activity>
       </div>
+
+      {!isExecution && (
+        <WorkflowDescription
+          description={workflowPayload.description}
+          onChange={(description) => {
+            markDirty()
+            setWorkflowPayload((previous) => ({ ...previous, description }))
+          }}
+        />
+      )}
 
       {isExecution && executionHistory ? (
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background md:flex-row">
