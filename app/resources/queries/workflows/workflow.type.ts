@@ -94,6 +94,7 @@ export type WorkflowExecutionItem = {
   finished_at: string
   result: WorkflowExecutionResult
   error_message: string
+  rerun_of_execution_id?: string | null
   created_at: string
 }
 

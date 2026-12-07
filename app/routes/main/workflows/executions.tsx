@@ -5,7 +5,11 @@ import { AppPreloader } from '@/components/loader/pre-loader'
 import ReactFlowCanvas from '@/components/react-flow/canvas'
 import { useHandleApiError } from '@/hooks/useHandleApiError'
 import { fetchApi } from '@/libraries/fetch'
-import { useWorkflow, useWorkflowExecutions } from '@/resources/hooks/workflows/use-workflows'
+import {
+  useRerunWorkflowExecution,
+  useWorkflow,
+  useWorkflowExecutions,
+} from '@/resources/hooks/workflows/use-workflows'
 import {
   NodeInputType,
   WorkflowExecutionNodeResult,
@@ -54,6 +58,14 @@ export default function WorkflowExecution() {
   const nodeCatalogs = nodeCategories?.items.flatMap((item) => item.nodes)
 
   const [selectedExecutionId, setSelectedExecutionId] = useState<string | null>(null)
+
+  const {
+    mutate: rerunExecution,
+    isPending: isRerunning,
+    variables: rerunVariables,
+  } = useRerunWorkflowExecution(config, {
+    onSuccess: (execution) => setSelectedExecutionId(execution.id),
+  })
 
   useEffect(() => {
     if (errorWorkflow) {
@@ -186,6 +198,9 @@ export default function WorkflowExecution() {
           executionItems,
           selectedExecutionId,
           onSelectExecution: (executionId) => setSelectedExecutionId(executionId),
+          onRerunExecution: (executionId) =>
+            rerunExecution({ workflowId: params.workflow_id!, executionId }),
+          rerunningExecutionId: isRerunning ? (rerunVariables?.executionId ?? null) : null,
         }}
       />
     </div>

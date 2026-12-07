@@ -1,4 +1,6 @@
 import { Badge } from '@shadcn/ui/badge'
+import { Button } from '@shadcn/ui/button'
+import { Loader2, RotateCcw } from 'lucide-react'
 import { cn } from '@shadcn/lib/utils'
 import { WorkflowExecutionItem } from '@/resources/queries/workflows/workflow.type'
 import { DateTime } from 'tessera-ui'
@@ -21,6 +23,11 @@ const getExecutionStatusBadgeClassName = (status?: string) => {
   }
 
   return 'border-transparent bg-muted text-muted-foreground'
+}
+
+const isFailedExecution = (status?: string) => {
+  const normalized = status?.toLowerCase()
+  return normalized === 'failed' || normalized === 'error'
 }
 
 type ExecutionErrorMessageProps = {
@@ -103,6 +110,10 @@ export type WorkflowExecutionHistoryPanelProps = {
   executionItems: WorkflowExecutionItem[]
   selectedExecutionId: string | null
   onSelectExecution: (executionId: string) => void
+  /** Reruns a failed execution with its original trigger payload. */
+  onRerunExecution?: (executionId: string) => void
+  /** The execution being rerun, if any; disables every rerun button meanwhile. */
+  rerunningExecutionId?: string | null
 }
 
 export const WorkflowExecutionHistoryPanel = ({
@@ -111,6 +122,8 @@ export const WorkflowExecutionHistoryPanel = ({
   executionItems,
   selectedExecutionId,
   onSelectExecution,
+  onRerunExecution,
+  rerunningExecutionId = null,
 }: WorkflowExecutionHistoryPanelProps) => {
   return (
     <aside
@@ -161,7 +174,18 @@ export const WorkflowExecutionHistoryPanel = ({
                         {execution.id}
                       </p>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {execution.triggered_by ? `Triggered by ${execution.triggered_by}` : '—'}
+                        {execution.rerun_of_execution_id ? (
+                          <span title={execution.rerun_of_execution_id}>
+                            Rerun of{' '}
+                            <span className="font-mono">
+                              {execution.rerun_of_execution_id.slice(0, 8)}
+                            </span>
+                          </span>
+                        ) : execution.triggered_by ? (
+                          `Triggered by ${execution.triggered_by}`
+                        ) : (
+                          '—'
+                        )}
                       </p>
                     </div>
                     <Badge
@@ -201,8 +225,32 @@ export const WorkflowExecutionHistoryPanel = ({
                     </div>
                   </dl>
 
-                  {execution.result.error_message ? (
+                  {execution.result?.error_message ? (
                     <ExecutionErrorMessage message={execution.result.error_message} />
+                  ) : null}
+
+                  {onRerunExecution && isFailedExecution(execution.status) ? (
+                    <div className="mt-2 flex justify-end">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-7 gap-1.5 px-2 text-xs"
+                        disabled={rerunningExecutionId !== null}
+                        aria-label={`Rerun execution ${execution.id}`}
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          onRerunExecution(execution.id)
+                        }}
+                        onKeyDown={(event) => event.stopPropagation()}>
+                        {rerunningExecutionId === execution.id ? (
+                          <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                        ) : (
+                          <RotateCcw className="size-3.5" aria-hidden />
+                        )}
+                        {rerunningExecutionId === execution.id ? 'Rerunning…' : 'Rerun'}
+                      </Button>
+                    </div>
                   ) : null}
                 </article>
               </li>

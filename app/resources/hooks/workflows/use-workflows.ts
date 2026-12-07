@@ -7,6 +7,7 @@ import {
   getWorkflow,
   getWorkflowExecutionList,
   getWorkflows,
+  rerunWorkflowExecution,
   updateWorkflow,
 } from '@/resources/queries/workflows/workflow.queries'
 import {
@@ -305,6 +306,51 @@ export function useExecuteWorkflow(
           description: error.message,
         })
       }
+      options?.onError?.(error)
+    },
+  })
+}
+
+/**
+ * Hook for rerunning a past workflow execution
+ */
+export function useRerunWorkflowExecution(
+  config: IQueryConfig,
+  options?: {
+    onSuccess?: (data: WorkflowExecutionItem) => void
+    onError?: (error: Error) => void
+  }
+) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (variables: { workflowId: string; executionId: string }) => {
+      try {
+        if (!config.token) {
+          throw new QueryError('Token is required', 'TOKEN_REQUIRED')
+        }
+
+        return await rerunWorkflowExecution(config, variables.workflowId, variables.executionId)
+      } catch (error: any) {
+        throw new QueryError(error)
+      }
+    },
+    onSuccess: async (data, variables) => {
+      await queryClient.invalidateQueries({
+        queryKey: workflowQueryKeys.execution(variables.workflowId),
+      })
+      queryClient.invalidateQueries({ queryKey: workflowQueryKeys.detail(variables.workflowId) })
+      if (data.status === 'error') {
+        toast.error('Rerun finished with errors')
+      } else {
+        toast.success('Rerun completed')
+      }
+      options?.onSuccess?.(data)
+    },
+    onError: (error: Error) => {
+      toast.error('Failed to rerun execution', {
+        description: error.message,
+      })
       options?.onError?.(error)
     },
   })
