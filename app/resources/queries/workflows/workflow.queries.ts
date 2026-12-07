@@ -119,3 +119,23 @@ export async function executeWorkflow(
     body: JSON.stringify(data),
   })
 }
+
+/**
+ * Rerun a past workflow execution with its original trigger payload
+ */
+export async function rerunWorkflowExecution(
+  config: IQueryConfig,
+  workflowId: string,
+  executionId: string
+): Promise<WorkflowExecutionItem> {
+  const { apiUrl, token, nodeEnv } = config
+
+  return await fetchApi(
+    `${apiUrl}${WORKFLOWS_ENDPOINT}/${workflowId}/executions/${executionId}/rerun`,
+    token,
+    nodeEnv,
+    {
+      method: 'POST',
+    }
+  )
+}
